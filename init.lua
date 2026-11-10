@@ -96,7 +96,6 @@ map("n", "<leader>/", ":silent grep! ", { desc = "Grep (quickfix)" })
 map("n", "<leader>sw", "<cmd>silent grep! <cword> | copen<cr>", { desc = "Grep word" })
 map("n", "<leader>fr", "<cmd>browse oldfiles<cr>", { desc = "Recent files" })
 map("n", "<leader>fc", function() vim.cmd.edit(vim.fn.stdpath("config") .. "/init.lua") end, { desc = "Edit config" })
-map("n", "<leader>e", "<cmd>Explore<cr>", { desc = "File explorer (netrw)" })
 map("n", "<leader>u", "<cmd>Undotree<cr>", { desc = "Undo tree" })
 map("n", "<leader>xq", "<cmd>copen<cr>", { desc = "Quickfix list" })
 map("n", "<leader>xx", function() vim.diagnostic.setqflist() end, { desc = "Diagnostics (quickfix)" })
@@ -119,6 +118,7 @@ autocmd("QuickFixCmdPost", { pattern = "grep", command = "cwindow" })
 --------------------------------------------------------------------------------
 vim.pack.add({
   { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+  "https://github.com/stevearc/oil.nvim",
 })
 
 -- Parsers beyond the ones bundled with Neovim (c, lua, markdown, query, vim, vimdoc).
@@ -134,6 +134,23 @@ if vim.fn.executable("tree-sitter") == 1 then
   if #missing > 0 then require("nvim-treesitter").install(missing) end
 end
 autocmd("FileType", { callback = function() pcall(vim.treesitter.start) end })
+
+-- oil: edit the filesystem like a buffer; replaces netrw. Only non-defaults here.
+require("oil").setup({
+  columns = {}, -- no icon plugin; directories already end in "/"
+  delete_to_trash = true,
+  skip_confirm_for_simple_edits = true,
+  watch_for_changes = true,
+  lsp_file_methods = { timeout_ms = 60000 }, -- ts_ls import updates on rename are slow in big repos
+  view_options = { show_hidden = true },
+  keymaps = {
+    ["g~"] = false,
+    ["~"] = { "actions.cd", opts = { scope = "tab" }, mode = "n" },
+    ["gy"] = { "actions.yank_entry", mode = "n" },
+  },
+})
+map("n", "-", "<cmd>Oil<cr>", { desc = "Open parent directory (oil)" })
+map("n", "<leader>of", "<cmd>Oil<cr>", { desc = "Open oil" })
 
 --------------------------------------------------------------------------------
 -- LSP: server configs live in lsp/<name>.lua; only enable what is installed.

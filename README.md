@@ -26,7 +26,6 @@ Based on `:help news` for 0.12 (`$VIMRUNTIME/doc/news.txt`).
 | treesitter-textobjects (partly) | `an` / `in` / `]n` / `[n` incremental selection |
 | conform.nvim | `lua/format.lua`: oxfmt or prettier from the nearest `node_modules/.bin` (picked per package.json), stylua, else LSP |
 | nvim-lint | language servers: `oxlint --lsp` (project-local), `ruff server` |
-| oil.nvim | netrw (`<leader>e`, `:Explore`) |
 | vim-sleuth | `.editorconfig` support (built in) |
 | undotree | `:Undotree` (via `packadd nvim.undotree`) |
 | gitsigns diff view | `:DiffTool` |
@@ -39,6 +38,7 @@ Based on `:help news` for 0.12 (`$VIMRUNTIME/doc/news.txt`).
 | Plugin | Why it stays |
 |---|---|
 | nvim-treesitter (`main`) | Neovim bundles parsers only for c, lua, markdown, query, vim, vimdoc. This installs the rest (TS, Go, Python, …) so highlighting, folds and `an`/`in` work there. Needs `brew install tree-sitter-cli` + a C compiler. |
+| oil.nvim | Edit the filesystem as a buffer (rename/move/delete with normal motions, `:w` to apply), with LSP-aware renames that update imports. netrw can browse but not do this. `-` opens the parent dir. |
 
 Candidates if a gap really hurts (add one at a time, note why here): gitsigns.nvim (gutter hunks), mini.surround.
 
