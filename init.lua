@@ -73,7 +73,10 @@ local autocmd = function(ev, opts) vim.api.nvim_create_autocmd(ev, vim.tbl_exten
 
 autocmd("CmdlineEnter", { pattern = ":", callback = function() files_cache = nil end })
 autocmd("CmdlineChanged", { pattern = { ":", "/", "?" }, callback = function() vim.fn.wildtrigger() end })
-vim.cmd.packadd("cfilter")
+-- Opt-in plugins shipped with Neovim
+vim.cmd.packadd("cfilter") -- :Cfilter / :Lfilter
+vim.cmd.packadd("nvim.undotree") -- :Undotree
+vim.cmd.packadd("nvim.difftool") -- :DiffTool
 
 --------------------------------------------------------------------------------
 -- Keymaps (Neovim already maps: gc comment, grn/gra/grr/gri/grt/gO LSP,

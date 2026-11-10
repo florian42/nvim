@@ -28,7 +28,7 @@ Based on `:help news` for 0.12 (`$VIMRUNTIME/doc/news.txt`).
 | nvim-lint | language servers (`ruff server`, eslint LSP if wanted) |
 | oil.nvim | netrw (`<leader>e`, `:Explore`) |
 | vim-sleuth | `.editorconfig` support (built in) |
-| undotree | `:Undotree` (`packadd nvim.undotree` is automatic) |
+| undotree | `:Undotree` (via `packadd nvim.undotree`) |
 | gitsigns diff view | `:DiffTool` |
 | noice-ish message UI | `ui2` (experimental, enabled in init.lua) |
 | snacks.lazygit / terminal | `:terminal` (`<leader>gg` → lazygit in a tab) |
