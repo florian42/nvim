@@ -44,8 +44,11 @@ o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 o.grepprg = "rg --vimgrep --smart-case --hidden --glob=!.git"
 vim.schedule(function() o.clipboard = "unnamedplus" end)
 
+-- No remote plugins in use; disabling also avoids probing mise's node/python shims.
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_ruby_provider = 0
+vim.g.loaded_node_provider = 0
+vim.g.loaded_python3_provider = 0
 
 vim.diagnostic.config({ virtual_text = true, severity_sort = true })
 
