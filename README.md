@@ -24,8 +24,8 @@ Based on `:help news` for 0.12 (`$VIMRUNTIME/doc/news.txt`).
 | which-key | — (dropped; `:map <leader>` when lost) |
 | ts-comments / Comment.nvim | `gc` / `gcc` |
 | treesitter-textobjects (partly) | `an` / `in` / `]n` / `[n` incremental selection |
-| conform.nvim | `lua/format.lua` + LSP formatting |
-| nvim-lint | language servers (`ruff server`, eslint LSP if wanted) |
+| conform.nvim | `lua/format.lua`: oxfmt or prettier from the nearest `node_modules/.bin` (picked per package.json), stylua, else LSP |
+| nvim-lint | language servers: `oxlint --lsp` (project-local), `ruff server` |
 | oil.nvim | netrw (`<leader>e`, `:Explore`) |
 | vim-sleuth | `.editorconfig` support (built in) |
 | undotree | `:Undotree` (via `packadd nvim.undotree`) |
@@ -44,4 +44,4 @@ Candidates if a gap really hurts (add one at a time, note why here): gitsigns.nv
 
 ## External tools
 
-`rg` (required for find/grep). Optional, enabled only if on PATH: `lua-language-server`, `typescript-language-server`, `gopls`, `basedpyright`, `ruff`, `yaml-language-server`, `stylua`, `prettier`, `lazygit`, `tree-sitter`.
+`rg` (required for find/grep), `tree-sitter` + C compiler (parsers). Optional, enabled only if on PATH: `lua-language-server`, `typescript-language-server`, `gopls`, `basedpyright`, `ruff`, `yaml-language-server`, `stylua`, `lazygit`. oxlint/oxfmt/prettier come from the project's `node_modules`.

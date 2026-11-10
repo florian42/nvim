@@ -126,7 +126,7 @@ vim.pack.add({
 -- stylua: ignore
 local parsers = {
   "bash", "css", "diff", "go", "html", "javascript", "json", "python",
-  "toml", "tsx", "typescript", "yaml", "gitcommit", "git_rebase",
+  "toml", "tsx", "typescript", "yaml", "gitcommit", "git_rebase", "sql", "prisma",
 }
 if vim.fn.executable("tree-sitter") == 1 then
   local installed = require("nvim-treesitter").get_installed()
@@ -138,10 +138,11 @@ autocmd("FileType", { callback = function() pcall(vim.treesitter.start) end })
 --------------------------------------------------------------------------------
 -- LSP: server configs live in lsp/<name>.lua; only enable what is installed.
 --------------------------------------------------------------------------------
-local servers = { "lua_ls", "ts_ls", "gopls", "basedpyright", "ruff", "yamlls" }
+local servers = { "lua_ls", "ts_ls", "oxlint", "gopls", "basedpyright", "ruff", "yamlls" }
 for _, name in ipairs(servers) do
   local cmd = (vim.lsp.config[name] or {}).cmd
-  if type(cmd) == "table" and vim.fn.executable(cmd[1]) == 1 then vim.lsp.enable(name) end
+  -- function cmds resolve per project (e.g. node_modules/.bin) and guard themselves
+  if type(cmd) == "function" or vim.fn.executable(cmd[1]) == 1 then vim.lsp.enable(name) end
 end
 
 autocmd("LspAttach", {
