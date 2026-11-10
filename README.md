@@ -1,0 +1,47 @@
+# nvim
+
+Minimal Neovim 0.12 config. **Built-ins over plugins**; every plugin must justify itself below.
+
+```
+init.lua        options, keymaps, autocmds, plugin list, LSP enable
+lua/format.lua  ~30-line formatter runner (CLI formatter or LSP fallback)
+lsp/*.lua       native vim.lsp server configs (no nvim-lspconfig)
+nvim-pack-lock.json  vim.pack lockfile — commit it
+```
+
+## What replaced the old plugins
+
+Based on `:help news` for 0.12 (`$VIMRUNTIME/doc/news.txt`).
+
+| Old plugin | Built-in replacement |
+|---|---|
+| lazy.nvim / pack manager | `vim.pack` (`:lua vim.pack.update()`) |
+| nvim-lspconfig | `lsp/*.lua` + `vim.lsp.enable()`, `:lsp` command |
+| blink/nvim-cmp | `vim.lsp.completion` (autotrigger), `'autocomplete'`, `vim.snippet` |
+| snacks.picker | `:find` + rg `findfunc` + fuzzy cmdline autocompletion, `:b`, `:grep` → quickfix + `:Cfilter` |
+| trouble.nvim | quickfix/loclist, `vim.diagnostic.setqflist()` |
+| fidget / mini.statusline | default statusline shows diagnostics + LSP progress |
+| which-key | — (dropped; `:map <leader>` when lost) |
+| ts-comments / Comment.nvim | `gc` / `gcc` |
+| treesitter-textobjects (partly) | `an` / `in` / `]n` / `[n` incremental selection |
+| conform.nvim | `lua/format.lua` + LSP formatting |
+| nvim-lint | language servers (`ruff server`, eslint LSP if wanted) |
+| oil.nvim | netrw (`<leader>e`, `:Explore`) |
+| vim-sleuth | `.editorconfig` support (built in) |
+| undotree | `:Undotree` (`packadd nvim.undotree` is automatic) |
+| gitsigns diff view | `:DiffTool` |
+| noice-ish message UI | `ui2` (experimental, enabled in init.lua) |
+| snacks.lazygit / terminal | `:terminal` (`<leader>gg` → lazygit in a tab) |
+| gruvbox/tokyonight + dark-notify | default colorscheme; `'background'` auto-detected from the terminal |
+
+## Plugins (keep this list short)
+
+| Plugin | Why it stays |
+|---|---|
+| nvim-treesitter (`main`) | Neovim bundles parsers only for c, lua, markdown, query, vim, vimdoc. This installs the rest (TS, Go, Python, …) so highlighting, folds and `an`/`in` work there. Needs `brew install tree-sitter-cli` + a C compiler. |
+
+Candidates if a gap really hurts (add one at a time, note why here): gitsigns.nvim (gutter hunks), mini.surround.
+
+## External tools
+
+`rg` (required for find/grep). Optional, enabled only if on PATH: `lua-language-server`, `typescript-language-server`, `gopls`, `basedpyright`, `ruff`, `yaml-language-server`, `stylua`, `prettier`, `lazygit`, `tree-sitter`.
