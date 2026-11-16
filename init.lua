@@ -81,31 +81,6 @@ vim.cmd.packadd("cfilter") -- :Cfilter / :Lfilter
 vim.cmd.packadd("nvim.undotree") -- :Undotree
 vim.cmd.packadd("nvim.difftool") -- :DiffTool
 
---------------------------------------------------------------------------------
--- Keymaps (Neovim already maps: gc comment, grn/gra/grr/gri/grt/gO LSP,
--- [d ]d diagnostics, [q ]q quickfix, [b ]b buffers, an/in incremental select)
---------------------------------------------------------------------------------
-local map = vim.keymap.set
-map("n", "<Esc>", "<cmd>nohlsearch<cr>")
-map("n", "<C-h>", "<C-w>h")
-map("n", "<C-j>", "<C-w>j")
-map("n", "<C-k>", "<C-w>k")
-map("n", "<C-l>", "<C-w>l")
-map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Leave terminal mode" })
-
-map("n", "<leader><space>", ":find ", { desc = "Find file" })
-map("n", "<leader>,", ":b ", { desc = "Switch buffer" })
-map("n", "<leader>/", ":silent grep! ", { desc = "Grep (quickfix)" })
-map("n", "<leader>sw", "<cmd>silent grep! <cword> | copen<cr>", { desc = "Grep word" })
-map("n", "<leader>fr", "<cmd>browse oldfiles<cr>", { desc = "Recent files" })
-map("n", "<leader>fc", function() vim.cmd.edit(vim.fn.stdpath("config") .. "/init.lua") end, { desc = "Edit config" })
-map("n", "<leader>u", "<cmd>Undotree<cr>", { desc = "Undo tree" })
-map("n", "<leader>xq", "<cmd>copen<cr>", { desc = "Quickfix list" })
-map("n", "<leader>xx", function() vim.diagnostic.setqflist() end, { desc = "Diagnostics (quickfix)" })
-map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line diagnostics" })
-map("n", "<leader>cf", function() require("format").format() end, { desc = "Format buffer" })
-map("n", "<leader>gg", "<cmd>tab terminal lazygit<cr>", { desc = "Lazygit" })
-
 autocmd("TextYankPost", { callback = function() vim.hl.on_yank() end })
 autocmd("FileType", {
   pattern = { "markdown", "gitcommit", "text" },
@@ -152,8 +127,6 @@ require("oil").setup({
     ["gy"] = { "actions.yank_entry", mode = "n" },
   },
 })
-map("n", "-", "<cmd>Oil<cr>", { desc = "Open parent directory (oil)" })
-map("n", "<leader>of", "<cmd>Oil<cr>", { desc = "Open oil" })
 
 --------------------------------------------------------------------------------
 -- LSP: server configs live in lsp/<name>.lua; only enable what is installed.
@@ -173,3 +146,5 @@ autocmd("LspAttach", {
     end
   end,
 })
+
+require("keymaps")
