@@ -33,7 +33,6 @@ o.virtualedit = "block"
 o.list = true
 o.listchars = "tab:» ,trail:·,nbsp:␣"
 o.inccommand = "split"
-o.timeoutlen = 300
 o.exrc = true -- per-project .nvim.lua (asks before trusting)
 o.winborder = "rounded"
 o.pumborder = "rounded"
