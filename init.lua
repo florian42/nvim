@@ -96,6 +96,7 @@ autocmd("QuickFixCmdPost", { pattern = "grep", command = "cwindow" })
 vim.pack.add({
   { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
   "https://github.com/stevearc/oil.nvim",
+  "https://github.com/folke/which-key.nvim",
 })
 
 -- Parsers beyond the ones bundled with Neovim (c, lua, markdown, query, vim, vimdoc).
@@ -124,6 +125,32 @@ require("oil").setup({
     ["g~"] = false,
     ["~"] = { "actions.cd", opts = { scope = "tab" }, mode = "n" },
     ["gy"] = { "actions.yank_entry", mode = "n" },
+  },
+})
+
+-- which-key: popup of what follows a prefix (groups from the old config).
+require("which-key").setup({
+  preset = "helix",
+  icons = { mappings = false }, -- no icon plugin
+  spec = {
+    {
+      mode = { "n", "x" },
+      { "<leader><tab>", group = "tabs" },
+      { "<leader>b", group = "buffer" },
+      { "<leader>c", group = "code" },
+      { "<leader>f", group = "file/find" },
+      { "<leader>g", group = "git" },
+      { "<leader>o", group = "oil" },
+      { "<leader>q", group = "quit" },
+      { "<leader>s", group = "search" },
+      { "<leader>u", group = "ui toggles" },
+      { "<leader>x", group = "diagnostics/quickfix" },
+      { "<leader>w", group = "windows", proxy = "<c-w>" },
+      { "[", group = "prev" },
+      { "]", group = "next" },
+      { "g", group = "goto" },
+      { "z", group = "fold" },
+    },
   },
 })
 
