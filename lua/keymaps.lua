@@ -285,11 +285,7 @@ map("n", "<leader>gi", term_tab({ "gh", "issue", "list" }), { desc = "GitHub iss
 map("n", "<leader>gI", term_tab({ "gh", "issue", "list", "--state", "all" }), { desc = "GitHub issues (all)" })
 map("n", "<leader>gp", term_tab({ "gh", "pr", "list" }), { desc = "GitHub PRs (open)" })
 map("n", "<leader>gP", term_tab({ "gh", "pr", "list", "--state", "all" }), { desc = "GitHub PRs (all)" })
-map("n", "<leader>gb", function()
-  local file, line = vim.api.nvim_buf_get_name(0), vim.fn.line(".")
-  local res = vim.system({ "git", "blame", "-L", line .. "," .. line, "--", file }, { cwd = vim.fs.dirname(file) }):wait()
-  vim.notify(vim.trim(res.code == 0 and res.stdout or res.stderr))
-end, { desc = "Git blame line" })
+map("n", "<leader>gb", function() require("blame").toggle() end, { desc = "Git blame (toggle split)" })
 
 local function gh_browse(copy)
   return function()

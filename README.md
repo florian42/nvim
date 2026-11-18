@@ -5,6 +5,7 @@ Minimal Neovim 0.12 config. **Built-ins over plugins**; every plugin must justif
 ```
 init.lua        options, autocmds, plugin list, LSP enable
 lua/keymaps.lua all keymaps (old snacks/trouble maps ported to built-ins + mini.pick)
+lua/blame.lua   git blame split (<leader>gb), <CR> shows the commit
 lua/format.lua  ~30-line formatter runner (CLI formatter or LSP fallback)
 lsp/*.lua       native vim.lsp server configs (no nvim-lspconfig)
 nvim-pack-lock.json  vim.pack lockfile — commit it

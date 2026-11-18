@@ -133,6 +133,19 @@ require("oil").setup({
 -- mini.pick: fuzzy picker (files, grep, buffers, help, ...); mini.extra adds
 -- LSP/diagnostic/git/history pickers. Also becomes vim.ui.select.
 require("mini.pick").setup()
+
+-- Terminals send clipboard pastes (Cmd+V) in chunks; mini.pick only accepts
+-- one-shot pastes. Collect the chunks and hand mini.pick the whole text.
+do
+  local mini_paste, acc = vim.paste, ""
+  vim.paste = function(lines, phase)
+    if phase == -1 or not MiniPick.is_picker_active() then return mini_paste(lines, phase) end
+    if phase == 1 then acc = "" end
+    acc = acc .. table.concat(lines, "\n") -- chunk boundaries split lines, so join directly
+    if phase == 3 then mini_paste(vim.split(acc, "\n"), -1) end
+    return true
+  end
+end
 require("mini.extra").setup()
 
 -- which-key: popup of what follows a prefix (groups from the old config).
