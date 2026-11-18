@@ -97,6 +97,8 @@ vim.pack.add({
   { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
   "https://github.com/stevearc/oil.nvim",
   "https://github.com/folke/which-key.nvim",
+  "https://github.com/nvim-mini/mini.pick",
+  "https://github.com/nvim-mini/mini.extra",
 })
 
 -- Parsers beyond the ones bundled with Neovim (c, lua, markdown, query, vim, vimdoc).
@@ -127,6 +129,11 @@ require("oil").setup({
     ["gy"] = { "actions.yank_entry", mode = "n" },
   },
 })
+
+-- mini.pick: fuzzy picker (files, grep, buffers, help, ...); mini.extra adds
+-- LSP/diagnostic/git/history pickers. Also becomes vim.ui.select.
+require("mini.pick").setup()
+require("mini.extra").setup()
 
 -- which-key: popup of what follows a prefix (groups from the old config).
 require("which-key").setup({

@@ -1,4 +1,4 @@
--- Keymaps ported from the old snacks/trouble/which-key setup onto built-ins.
+-- Keymaps ported from the old snacks/trouble setup onto built-ins + mini.pick.
 -- Neovim already maps: gc comment, grn/gra/grr/gri/grt/gO LSP, [d ]d diagnostics,
 -- [q ]q quickfix, [b ]b buffers, an/in incremental selection, ZR restart.
 local map = vim.keymap.set
@@ -6,41 +6,27 @@ local map = vim.keymap.set
 --------------------------------------------------------------------------------
 -- Helpers
 --------------------------------------------------------------------------------
--- rg into the quickfix list (opens via the QuickFixCmdPost autocmd). Structured
--- :grep args so "|" in patterns isn't parsed as an Ex command separator.
+-- Pickers: mini.pick (+ mini.extra), loaded in init.lua.
+local pick = function(name, local_opts)
+  return function() MiniPick.builtin[name](local_opts) end
+end
+local extra = function(name, local_opts)
+  return function() MiniExtra.pickers[name](local_opts) end
+end
+
+-- Files incl. dotfiles (mini.pick's rg tool skips hidden files).
+local function find_files(cwd)
+  return function()
+    MiniPick.builtin.cli(
+      { command = { "rg", "--files", "--hidden", "--color=never", "--glob=!.git" } },
+      { source = { name = "Files", cwd = cwd, show = MiniPick.default_show } }
+    )
+  end
+end
+
+-- Regex grep, then fuzzy-filter the matches in the picker.
 local function grep(pattern)
-  -- -e: patterns starting with "-" aren't read as rg flags
-  vim.cmd.grep({ args = { "-e", vim.fn.shellescape(pattern) }, bang = true, mods = { silent = true } })
-end
-
--- Prompt (prefilled) then grep; the old picker equivalent of a live grep.
-local function grep_prompt(default, prompt)
-  return function()
-    vim.ui.input({ prompt = (prompt or "Grep") .. ": ", default = default }, function(p)
-      if p and p ~= "" then grep(p) end
-    end)
-  end
-end
-
--- Search only in buffers (current one -> loclist, all listed -> quickfix).
-local function vimgrep_buffers(all)
-  return function()
-    vim.ui.input({ prompt = all and "Grep buffers: " or "Buffer lines: " }, function(p)
-      if not p or p == "" then return end
-      local pat = "/" .. vim.fn.escape(p, "/") .. "/j"
-      if all then
-        local files = vim.tbl_map(
-          function(b) return vim.fn.fnameescape(vim.api.nvim_buf_get_name(b)) end,
-          vim.tbl_filter(function(b) return vim.bo[b].buflisted and vim.api.nvim_buf_get_name(b) ~= "" end, vim.api.nvim_list_bufs())
-        )
-        pcall(vim.cmd, "vimgrep " .. pat .. " " .. table.concat(files, " "))
-        vim.cmd("botright cwindow")
-      else
-        pcall(vim.cmd, "lvimgrep " .. pat .. " %")
-        vim.cmd("lwindow")
-      end
-    end)
-  end
+  MiniPick.builtin.grep({ pattern = pattern })
 end
 
 -- Grep for language constructs of the current filetype (old <leader>sl/sf/sy).
@@ -50,7 +36,7 @@ local function ft_grep(patterns, what)
     if not pattern then
       return vim.notify("No " .. what .. " pattern for filetype: " .. vim.bo.filetype, vim.log.levels.WARN)
     end
-    grep_prompt(pattern, "Grep " .. what)()
+    grep(pattern)
   end
 end
 
@@ -174,54 +160,55 @@ map({ "n", "t" }, "<C-_>", toggle_terminal, { desc = "Toggle terminal" })
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Leave terminal mode" })
 
 --------------------------------------------------------------------------------
--- Find (:find / :b / oldfiles)
+-- Find (mini.pick; :find / :b still work with fuzzy cmdline completion)
 --------------------------------------------------------------------------------
-map("n", "<leader><space>", ":find ", { desc = "Find file" })
-map("n", "<leader>ff", ":find ", { desc = "Find file" })
-map("n", "<leader>fg", ":find ", { desc = "Find file (rg respects .gitignore)" })
-map("n", "<leader>,", ":b ", { desc = "Switch buffer" })
-map("n", "<leader>fb", ":b ", { desc = "Switch buffer" })
-map("n", "<leader>fr", "<cmd>browse oldfiles<cr>", { desc = "Recent files" })
-map("n", "<leader>fc", function() vim.cmd.Oil(vim.fn.stdpath("config")) end, { desc = "Config files" })
+map("n", "<leader><space>", extra("oldfiles", { current_dir = true }), { desc = "Recent files (cwd)" })
+map("n", "<leader>ff", find_files(), { desc = "Find files" })
+map("n", "<leader>fg", extra("git_files"), { desc = "Find git files" })
+map("n", "<leader>,", pick("buffers"), { desc = "Buffers" })
+map("n", "<leader>fb", pick("buffers"), { desc = "Buffers" })
+map("n", "<leader>fr", extra("oldfiles"), { desc = "Recent files" })
+map("n", "<leader>fc", find_files(vim.fn.stdpath("config")), { desc = "Config files" })
 map("n", "<leader>of", "<cmd>Oil<cr>", { desc = "Open oil" })
 map("n", "-", "<cmd>Oil<cr>", { desc = "Open parent directory (oil)" })
 
 --------------------------------------------------------------------------------
--- Search (rg -> quickfix; refine with :Cfilter, :colder/:cnewer for history)
+-- Search (mini.pick; <C-q> in a picker sends results to quickfix)
 --------------------------------------------------------------------------------
-map("n", "<leader>/", grep_prompt(""), { desc = "Grep" })
-map("n", "<leader>sg", grep_prompt(""), { desc = "Grep" })
-map("n", "<leader>sw", function() grep(vim.fn.expand("<cword>")) end, { desc = "Grep word" })
+map("n", "<leader>/", pick("grep_live"), { desc = "Grep (live)" })
+map("n", "<leader>sg", pick("grep_live"), { desc = "Grep (live)" })
+map("n", "<leader>sw", function() MiniPick.builtin.grep({ pattern = vim.fn.expand("<cword>"), method = "plain" }) end, { desc = "Grep word" })
 map("x", "<leader>sw", function()
   local text = table.concat(vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos(".")), "\n")
   vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
-  grep(vim.pesc(text):gsub("%%", "\\")) -- literal-ish: escape Lua magic as regex escapes
+  MiniPick.builtin.grep({ pattern = text, method = "plain" })
 end, { desc = "Grep selection" })
-map("n", "<leader>sb", vimgrep_buffers(false), { desc = "Buffer lines" })
-map("n", "<leader>sB", vimgrep_buffers(true), { desc = "Grep open buffers" })
+map("n", "<leader>sb", extra("buf_lines", { scope = "current" }), { desc = "Buffer lines" })
+map("n", "<leader>sB", extra("buf_lines", { scope = "all" }), { desc = "Grep open buffers" })
 map("n", "<leader>sl", ft_grep(symbol_patterns, "symbols"), { desc = "Grep language symbols" })
 map("n", "<leader>sf", ft_grep(function_patterns, "functions"), { desc = "Grep functions" })
 map("n", "<leader>sy", ft_grep(type_patterns, "types"), { desc = "Grep types/classes" })
 map("n", "<leader>st", function() grep("TODO|FIXME|FIX|HACK|NOTE|PERF|WARN|XXX|BUG") end, { desc = "Todo comments" })
 map("n", "<leader>sT", function() grep("TODO|FIX|FIXME") end, { desc = "Todo/Fix/Fixme" })
 
-map("n", '<leader>s"', "<cmd>registers<cr>", { desc = "Registers" })
-map("n", "<leader>s/", "q/", { desc = "Search history" })
-map("n", "<leader>:", "q:", { desc = "Command history" })
-map("n", "<leader>sc", "q:", { desc = "Command history" })
-map("n", "<leader>sC", "<cmd>command<cr>", { desc = "Commands" })
+map("n", '<leader>s"', extra("registers"), { desc = "Registers" })
+map("n", "<leader>s/", extra("history", { scope = "/" }), { desc = "Search history" })
+map("n", "<leader>:", extra("history", { scope = ":" }), { desc = "Command history" })
+map("n", "<leader>sc", extra("history", { scope = ":" }), { desc = "Command history" })
+map("n", "<leader>sC", extra("commands"), { desc = "Commands" })
 map("n", "<leader>sa", "<cmd>autocmd<cr>", { desc = "Autocmds" })
-map("n", "<leader>sh", ":help ", { desc = "Help pages" })
-map("n", "<leader>sH", "<cmd>highlight<cr>", { desc = "Highlights" })
-map("n", "<leader>sj", "<cmd>jumps<cr>", { desc = "Jumps" })
-map("n", "<leader>sk", "<cmd>nmap <leader><cr>", { desc = "Leader keymaps" })
+map("n", "<leader>sh", pick("help"), { desc = "Help pages" })
+map("n", "<leader>sH", extra("hl_groups"), { desc = "Highlights" })
+map("n", "<leader>sj", extra("list", { scope = "jump" }), { desc = "Jumps" })
+map("n", "<leader>sk", extra("keymaps"), { desc = "Keymaps" })
 map("n", "<leader>?", function() require("which-key").show({ global = false }) end, { desc = "Buffer-local keymaps" })
-map("n", "<leader>sM", ":Man ", { desc = "Man pages" })
-map("n", "<leader>sR", "<cmd>botright copen<cr>", { desc = "Resume (quickfix)" })
-map("n", "<leader>sq", "<cmd>botright copen<cr>", { desc = "Quickfix list" })
+map("n", "<leader>sM", extra("manpages"), { desc = "Man pages" })
+map("n", "<leader>sR", pick("resume"), { desc = "Resume last picker" })
+map("n", "<leader>sq", extra("list", { scope = "quickfix" }), { desc = "Quickfix list" })
 map("n", "<leader>su", "<cmd>Undotree<cr>", { desc = "Undo tree" })
-map("n", "<leader>sd", function() vim.diagnostic.setqflist() end, { desc = "Diagnostics" })
-map("n", "<leader>uC", ":colorscheme ", { desc = "Colorschemes" })
+map("n", "<leader>sd", extra("diagnostic"), { desc = "Diagnostics" })
+map("n", "<leader>sm", extra("marks"), { desc = "Marks" })
+map("n", "<leader>uC", extra("colorschemes"), { desc = "Colorschemes" })
 map("n", "<leader>n", "<cmd>messages<cr>", { desc = "Message history" })
 map("n", "<leader>N", "<cmd>help news<cr>", { desc = "Neovim news" })
 
@@ -253,9 +240,9 @@ map(
 -- Code
 --------------------------------------------------------------------------------
 map("n", "<leader>cf", function() require("format").format() end, { desc = "Format buffer" })
-map("n", "<leader>cS", vim.lsp.buf.document_symbol, { desc = "LSP symbols" })
-map("n", "<leader>cs", vim.lsp.buf.document_symbol, { desc = "LSP symbols" })
-map("n", "<leader>cw", vim.lsp.buf.workspace_symbol, { desc = "LSP workspace symbols" })
+map("n", "<leader>cS", extra("lsp", { scope = "document_symbol" }), { desc = "LSP symbols" })
+map("n", "<leader>cs", extra("lsp", { scope = "document_symbol" }), { desc = "LSP symbols" })
+map("n", "<leader>cw", extra("lsp", { scope = "workspace_symbol_live" }), { desc = "LSP workspace symbols" })
 
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("my_lsp_keymaps", { clear = true }),
@@ -265,11 +252,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end
     bmap("<leader>cr", vim.lsp.buf.rename, "Rename")
     bmap("<leader>ca", vim.lsp.buf.code_action, "Code action", { "n", "x" })
-    bmap("gd", vim.lsp.buf.definition, "Goto definition")
+    bmap("gd", extra("lsp", { scope = "definition" }), "Goto definition")
     -- nowait: shadows the default gr* prefix in LSP buffers, as in the old config
-    bmap("gr", vim.lsp.buf.references, "References", "n", { nowait = true })
-    bmap("gI", vim.lsp.buf.implementation, "Goto implementation")
-    bmap("gy", vim.lsp.buf.type_definition, "Goto type definition")
+    bmap("gr", extra("lsp", { scope = "references" }), "References", "n", { nowait = true })
+    bmap("gI", extra("lsp", { scope = "implementation" }), "Goto implementation")
+    bmap("gy", extra("lsp", { scope = "type_definition" }), "Goto type definition")
 
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     if client and client.name == "ts_ls" then
@@ -291,8 +278,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
 --------------------------------------------------------------------------------
 map("n", "<leader>gg", term_tab({ "lazygit" }), { desc = "Lazygit" })
 map("n", "<leader>gl", term_tab({ "lazygit", "log" }), { desc = "Lazygit log" })
-map("n", "<leader>gc", term_tab({ "lazygit", "log" }), { desc = "Git log" })
-map("n", "<leader>gs", term_tab({ "lazygit", "status" }), { desc = "Git status" })
+map("n", "<leader>gc", extra("git_commits"), { desc = "Git log" })
+map("n", "<leader>gs", extra("git_hunks"), { desc = "Git status (unstaged hunks)" })
 map("n", "<leader>gf", function() term_tab({ "lazygit", "-f", vim.api.nvim_buf_get_name(0) })() end, { desc = "Lazygit file history" })
 map("n", "<leader>gi", term_tab({ "gh", "issue", "list" }), { desc = "GitHub issues (open)" })
 map("n", "<leader>gI", term_tab({ "gh", "issue", "list", "--state", "all" }), { desc = "GitHub issues (all)" })

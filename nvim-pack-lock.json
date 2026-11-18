@@ -1,5 +1,13 @@
 {
   "plugins": {
+    "mini.extra": {
+      "rev": "8ed483ebaea4610c4b5e7b0fcc28854225946ddd",
+      "src": "https://github.com/nvim-mini/mini.extra"
+    },
+    "mini.pick": {
+      "rev": "406d41308e58486ea5c3352f5821c4cd9992af65",
+      "src": "https://github.com/nvim-mini/mini.pick"
+    },
     "nvim-treesitter": {
       "rev": "19bdfc04f40ed2ccb3340591d125f759b0406875",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
