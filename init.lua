@@ -18,6 +18,7 @@ o.relativenumber = true
 o.signcolumn = "yes"
 o.cursorline = true
 o.scrolloff = 10
+o.smoothscroll = true
 o.splitright = true
 o.splitbelow = true
 o.splitkeep = "screen"
@@ -89,6 +90,15 @@ autocmd("FileType", {
   end,
 })
 autocmd("QuickFixCmdPost", { pattern = "grep", command = "cwindow" })
+autocmd("VimResized", { command = "tabdo wincmd = | tabnext #" })
+-- q closes throwaway windows (built in only for checkhealth)
+autocmd("FileType", {
+  pattern = { "help", "qf", "man", "startuptime", "git", "gitblame" },
+  callback = function(ev)
+    vim.bo[ev.buf].buflisted = false
+    vim.keymap.set("n", "q", "<cmd>close<cr>", { buf = ev.buf, nowait = true, desc = "Close window" })
+  end,
+})
 
 --------------------------------------------------------------------------------
 -- Plugins (vim.pack, built in). Keep this list short and justified in README.
@@ -133,6 +143,9 @@ require("oil").setup({
 -- mini.pick: fuzzy picker (files, grep, buffers, help, ...); mini.extra adds
 -- LSP/diagnostic/git/history pickers. Also becomes vim.ui.select.
 require("mini.pick").setup()
+-- mini.pick's prompt isn't real insert mode and "hides" the cursor, which
+-- terminals show as a block. Use the insert-mode bar instead.
+autocmd("User", { pattern = "MiniPickStart", callback = function() vim.o.guicursor = "a:ver25" end })
 
 -- Terminals send clipboard pastes (Cmd+V) in chunks; mini.pick only accepts
 -- one-shot pastes. Collect the chunks and hand mini.pick the whole text.
