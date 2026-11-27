@@ -42,7 +42,10 @@ Based on `:help news` for 0.12 (`$VIMRUNTIME/doc/news.txt`).
 | which-key.nvim | Popup listing what follows a prefix key. Nothing built in shows pending-key continuations; without it, pausing past `'timeoutlen'` cancels a leader sequence. |
 | mini.pick + mini.extra | Fuzzy picker with preview (files, live grep, buffers, help, LSP, diagnostics, git, history). Built-in `:find`/`:b` fuzzy completion (still configured) has no live grep or preview. Standalone repos, not all of mini.nvim. Also provides `vim.ui.select`. |
 
-Candidates if a gap really hurts (add one at a time, note why here): gitsigns.nvim (gutter hunks), mini.surround.
+| mini.ai | Built-in `ib`/`iq`-style objects are fixed to one delimiter (`ib` is only `()`) and need the cursor inside. mini.ai makes `b` any bracket, `q` any quote, adds `a` (argument) and `f` (call), and seeks forward on the line. |
+| mini.surround | Add/delete/replace surrounding pairs (`sa`, `sd`, `sr`). Nothing built in does this. Takes over `s`; use `cl` instead. |
+
+Candidates if a gap really hurts (add one at a time, note why here): gitsigns.nvim (gutter hunks).
 
 ## External tools
 

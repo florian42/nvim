@@ -1,5 +1,9 @@
 {
   "plugins": {
+    "mini.ai": {
+      "rev": "813d10a43d5d4eda4816e6a27eb6bf6250f75ea8",
+      "src": "https://github.com/nvim-mini/mini.ai"
+    },
     "mini.extra": {
       "rev": "8ed483ebaea4610c4b5e7b0fcc28854225946ddd",
       "src": "https://github.com/nvim-mini/mini.extra"
@@ -7,6 +11,10 @@
     "mini.pick": {
       "rev": "406d41308e58486ea5c3352f5821c4cd9992af65",
       "src": "https://github.com/nvim-mini/mini.pick"
+    },
+    "mini.surround": {
+      "rev": "77f376bdebb3440ad13bc40b48062b29bccb7577",
+      "src": "https://github.com/nvim-mini/mini.surround"
     },
     "nvim-treesitter": {
       "rev": "19bdfc04f40ed2ccb3340591d125f759b0406875",

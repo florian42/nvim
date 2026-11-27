@@ -109,6 +109,8 @@ vim.pack.add({
   "https://github.com/folke/which-key.nvim",
   "https://github.com/nvim-mini/mini.pick",
   "https://github.com/nvim-mini/mini.extra",
+  "https://github.com/nvim-mini/mini.ai",
+  "https://github.com/nvim-mini/mini.surround",
 })
 
 -- Parsers beyond the ones bundled with Neovim (c, lua, markdown, query, vim, vimdoc).
@@ -139,6 +141,11 @@ require("oil").setup({
     ["gy"] = { "actions.yank_entry", mode = "n" },
   },
 })
+
+-- mini.ai: `b` = any bracket, `q` = any quote, `a` = argument, `f` = call;
+-- seeks forward on the line. mini.surround: sa/sd/sr (replaces built-in `s`).
+require("mini.ai").setup()
+require("mini.surround").setup()
 
 -- mini.pick: fuzzy picker (files, grep, buffers, help, ...); mini.extra adds
 -- LSP/diagnostic/git/history pickers. Also becomes vim.ui.select.
