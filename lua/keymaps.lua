@@ -85,7 +85,10 @@ end
 local function term_tab(cmd)
   return function()
     if vim.fn.executable(cmd[1]) == 0 then return vim.notify(cmd[1] .. " not installed", vim.log.levels.WARN) end
-    vim.cmd("tab terminal " .. table.concat(vim.tbl_map(vim.fn.shellescape, cmd), " "))
+    -- argv list, no shell: identical quoting on sh, cmd.exe and pwsh
+    vim.cmd.tabnew()
+    vim.fn.jobstart(cmd, { term = true })
+    vim.cmd.startinsert()
   end
 end
 

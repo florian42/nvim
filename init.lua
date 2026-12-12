@@ -3,8 +3,24 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+local platform = require("platform")
+
 -- mise shims on PATH for GUI/Finder launches
-vim.env.PATH = vim.fn.expand("~/.local/share/mise/shims") .. ":" .. vim.env.PATH
+platform.prepend_path(platform.mise_shims())
+
+-- Windows: PowerShell 7 instead of cmd.exe for :terminal and :! (:help shell-powershell)
+local pwsh = platform.is_win and platform.exepath("pwsh")
+if pwsh then
+  vim.o.shell = '"' .. pwsh .. '"' -- quoted: may contain spaces (Program Files)
+  vim.o.shellcmdflag = "-NoLogo -NonInteractive -ExecutionPolicy RemoteSigned -Command "
+    .. "[Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new();"
+    .. "$PSDefaultParameterValues['Out-File:Encoding']='utf8';$PSStyle.OutputRendering='plaintext';"
+    .. "Remove-Alias -Force -ErrorAction SilentlyContinue tee;"
+  vim.o.shellredir = '2>&1 | %%{ "$_" } | Out-File %s; exit $LastExitCode'
+  vim.o.shellpipe = '2>&1 | %%{ "$_" } | tee %s; exit $LastExitCode'
+  vim.o.shellquote = ""
+  vim.o.shellxquote = ""
+end
 
 -- Experimental built-in message/cmdline UI: no "Press ENTER", highlighted cmdline.
 require("vim._core.ui2").enable({})
@@ -121,6 +137,16 @@ local parsers = {
   "toml", "tsx", "typescript", "yaml", "gitcommit", "git_rebase", "sql", "prisma",
   "ocaml", "ocaml_interface",
 }
+-- Windows: the tree-sitter CLI defaults to MSVC's cl.exe; use gcc/clang
+-- (e.g. `scoop install mingw`) when that's what is installed.
+if platform.is_win and not vim.env.CC and vim.fn.executable("cl") == 0 then
+  for _, cc in ipairs({ "gcc", "clang" }) do
+    if vim.fn.executable(cc) == 1 then
+      vim.env.CC = cc
+      break
+    end
+  end
+end
 if vim.fn.executable("tree-sitter") == 1 then
   local installed = require("nvim-treesitter").get_installed()
   local missing = vim.tbl_filter(function(p) return not vim.list_contains(installed, p) end, parsers)

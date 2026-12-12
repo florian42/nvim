@@ -2,11 +2,12 @@
 -- is configured and installed for the filetype, otherwise ask the LSP.
 -- JS/TS tools resolve from the nearest node_modules/.bin (pnpm monorepos).
 local M = {}
+local platform = require("platform")
 
 local function node_bin(file, name)
   for dir in vim.fs.parents(file) do
-    local bin = dir .. "/node_modules/.bin/" .. name
-    if vim.uv.fs_stat(bin) then return bin end
+    local bin = platform.exe(dir .. "/node_modules/.bin/" .. name)
+    if bin then return bin end
   end
   return vim.fn.exepath(name) ~= "" and vim.fn.exepath(name) or nil
 end

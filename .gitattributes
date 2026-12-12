@@ -1,0 +1,2 @@
+# Same bytes on macOS, Linux and Windows (core.autocrlf would add CRLF on Windows).
+* text=auto eol=lf

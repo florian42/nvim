@@ -7,6 +7,7 @@ init.lua        options, autocmds, plugin list, LSP enable
 lua/keymaps.lua all keymaps (old snacks/trouble maps ported to built-ins + mini.pick)
 lua/blame.lua   git blame split (<leader>gb), <CR> shows the commit
 lua/format.lua  ~30-line formatter runner (CLI formatter or LSP fallback)
+lua/platform.lua  macOS/Linux/Windows differences (PATH sep, .cmd shims)
 lsp/*.lua       native vim.lsp server configs (no nvim-lspconfig)
 nvim-pack-lock.json  vim.pack lockfile — commit it
 ```
@@ -37,7 +38,7 @@ Based on `:help news` for 0.12 (`$VIMRUNTIME/doc/news.txt`).
 
 | Plugin | Why it stays |
 |---|---|
-| nvim-treesitter (`main`) | Neovim bundles parsers only for c, lua, markdown, query, vim, vimdoc. This installs the rest (TS, Go, Python, …) so highlighting, folds and `an`/`in` work there. Needs `brew install tree-sitter-cli` + a C compiler. |
+| nvim-treesitter (`main`) | Neovim bundles parsers only for c, lua, markdown, query, vim, vimdoc. This installs the rest (TS, Go, Python, …) so highlighting, folds and `an`/`in` work there. Needs the `tree-sitter` CLI + a C compiler (see Platforms). |
 | oil.nvim | Edit the filesystem as a buffer (rename/move/delete with normal motions, `:w` to apply), with LSP-aware renames that update imports. netrw can browse but not do this. `-` opens the parent dir. |
 | which-key.nvim | Popup listing what follows a prefix key. Nothing built in shows pending-key continuations; without it, pausing past `'timeoutlen'` cancels a leader sequence. |
 | mini.pick + mini.extra | Fuzzy picker with preview (files, live grep, buffers, help, LSP, diagnostics, git, history). Built-in `:find`/`:b` fuzzy completion (still configured) has no live grep or preview. Standalone repos, not all of mini.nvim. Also provides `vim.ui.select`. |
@@ -50,3 +51,15 @@ Candidates if a gap really hurts (add one at a time, note why here): gitsigns.nv
 ## External tools
 
 `rg` (required for find/grep), `tree-sitter` + C compiler (parsers). Optional, enabled only if on PATH: `lua-language-server`, `typescript-language-server`, `gopls`, `basedpyright`, `ruff`, `yaml-language-server`, `stylua`, `lazygit`. oxlint/oxfmt/prettier come from the project's `node_modules`.
+
+## Platforms
+
+Works unchanged on macOS, Linux and Windows. OS differences live in `lua/platform.lua` (PATH separator, `.exe`/`.cmd` launchers in `node_modules/.bin`, mise shims dir).
+
+| | Config dir | Required tools |
+|---|---|---|
+| macOS | `~/.config/nvim` | `brew install neovim ripgrep tree-sitter-cli` (Xcode CLT for `cc`) |
+| Linux | `~/.config/nvim` | neovim ≥ 0.12, `ripgrep`, `tree-sitter-cli`, `gcc`; clipboard: `wl-clipboard` or `xclip` |
+| Windows | `%LOCALAPPDATA%\nvim` | `scoop install neovim ripgrep tree-sitter mingw` (clipboard via bundled `win32yank`) |
+
+Windows specifics, handled in `init.lua`: `:terminal`/`:!` use `pwsh` when installed (`:help shell-powershell`), and parsers build with gcc/clang (`$CC`) when MSVC's `cl.exe` isn't on PATH. After installing mingw, open a new terminal so `gcc` is on PATH. `.gitattributes` keeps LF line endings on every OS.
