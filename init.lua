@@ -119,6 +119,7 @@ vim.pack.add({
 local parsers = {
   "bash", "css", "diff", "go", "html", "javascript", "json", "python",
   "toml", "tsx", "typescript", "yaml", "gitcommit", "git_rebase", "sql", "prisma",
+  "ocaml", "ocaml_interface",
 }
 if vim.fn.executable("tree-sitter") == 1 then
   local installed = require("nvim-treesitter").get_installed()
@@ -149,7 +150,22 @@ require("mini.surround").setup()
 
 -- mini.pick: fuzzy picker (files, grep, buffers, help, ...); mini.extra adds
 -- LSP/diagnostic/git/history pickers. Also becomes vim.ui.select.
-require("mini.pick").setup()
+-- Wide, centered window so grep matches show more of each line. A function
+-- so it re-reads the screen size each time a picker opens.
+require("mini.pick").setup({
+  window = {
+    config = function()
+      local height, width = math.floor(0.7 * vim.o.lines), math.floor(0.9 * vim.o.columns)
+      return {
+        anchor = "NW",
+        height = height,
+        width = width,
+        row = math.floor(0.5 * (vim.o.lines - height)),
+        col = math.floor(0.5 * (vim.o.columns - width)),
+      }
+    end,
+  },
+})
 -- mini.pick's prompt isn't real insert mode and "hides" the cursor, which
 -- terminals show as a block. Use the insert-mode bar instead.
 autocmd("User", { pattern = "MiniPickStart", callback = function() vim.o.guicursor = "a:ver25" end })
@@ -197,7 +213,7 @@ require("which-key").setup({
 --------------------------------------------------------------------------------
 -- LSP: server configs live in lsp/<name>.lua; only enable what is installed.
 --------------------------------------------------------------------------------
-local servers = { "lua_ls", "ts_ls", "oxlint", "gopls", "basedpyright", "ruff", "yamlls" }
+local servers = { "lua_ls", "ts_ls", "oxlint", "gopls", "basedpyright", "ruff", "yamlls", "ocamllsp" }
 for _, name in ipairs(servers) do
   local cmd = (vim.lsp.config[name] or {}).cmd
   -- function cmds resolve per project (e.g. node_modules/.bin) and guard themselves
